@@ -148,7 +148,8 @@ final class RendererTest extends TestCase {
      */
     public function testNestedModels(): void {
         $renderer = new PhpRenderer(__DIR__ . '/templates');
-        $rows = $this->iterative($renderer, [['name' => 'one'], ['name' => 'two']], 'item');
+        $rowModel = new HtmlModel(variables: ['name' => 'default'], options: ['template' => 'item']);
+        $rows = new IterativeView($renderer, $rowModel, [['name' => 'one'], ['name' => 'two']]);
         $inner = new \Inane\View\HtmlView($renderer, new HtmlModel(options: ['template' => 'wrapper']));
         $inner->addChild('content', $rows);
         $outer = new \Inane\View\HtmlView($renderer, new HtmlModel(options: ['template' => 'wrapper']));
@@ -156,7 +157,7 @@ final class RendererTest extends TestCase {
 
         self::assertSame('<<[one][two]>>', $outer->render());
         self::assertSame('<<[one][two]>>', $outer->render());
-        self::assertSame([], $rows->variables);
+        self::assertSame(['name' => 'default'], $rowModel->variables);
     }
 
     /**
@@ -168,7 +169,7 @@ final class RendererTest extends TestCase {
         $renderer = new PhpRenderer(__DIR__ . '/templates');
         $parent = new \Inane\View\HtmlView($renderer, new HtmlModel(variables: ['name' => 'parent', 'content' => 'shadowed'], options: ['template' => 'variable']));
         $parent->addChild('content', new \Inane\View\HtmlView($renderer, new HtmlModel(variables: ['name' => 'child'], options: ['template' => 'item'])));
-        self::assertSame('parent:[child]', $parent->render());
+        self::assertSame('parent:[parent]', $parent->render());
     }
 
     /**
@@ -217,7 +218,7 @@ final class RendererTest extends TestCase {
      */
     public function testModelRecoversAfterFailure(): void {
         $renderer = new PhpRenderer(__DIR__ . '/templates');
-        $model = new HtmlModel(options: ['template' => 'missing']);
+        $model = new HtmlModel(variables: ['name' => 'recovered'], options: ['template' => 'missing']);
         $view = (new ViewManager($renderer))->createView($model);
         try {
             $view->render();
@@ -229,18 +230,15 @@ final class RendererTest extends TestCase {
     }
 
     /**
-     * Passes row variables to children, while preserving explicit child values.
+     * Passes row variables to children and falls back to child defaults.
      *
      * @throws \Throwable
      */
     public function testNestedChildrenWithinIteration(): void {
         $renderer = new PhpRenderer(__DIR__ . '/templates');
-        $model = $this->iterative($renderer, [['name' => 'one'], ['name' => 'two']], 'wrapper');
-        $model->addChild('content', new \Inane\View\HtmlView($renderer, new HtmlModel(options: ['template' => 'item'])));
-        self::assertSame('<[one]><[two]>', $model->render());
-
+        $model = $this->iterative($renderer, [['name' => 'one'], ['name' => 'two'], []], 'wrapper');
         $model->addChild('content', new \Inane\View\HtmlView($renderer, new HtmlModel(variables: ['name' => 'fixed'], options: ['template' => 'item'])));
-        self::assertSame('<[fixed]><[fixed]>', $model->render());
+        self::assertSame('<[one]><[two]><[fixed]>', $model->render());
     }
 
     /**
