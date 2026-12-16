@@ -33,6 +33,8 @@ use const PHP_EOL;
 
 /**
  * Plain text view that renders arrays and nested views into text.
+ *
+ * @version $Version$
  */
 class TextView extends View {
     /** @var string HTTP content type produced by this view */

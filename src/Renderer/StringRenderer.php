@@ -37,7 +37,7 @@ use const false;
  *
  * Renders strings.
  *
- * @version 0.2.0
+ * @version $Version$
  */
 class StringRenderer implements RendererInterface {
     use PartialRendererTrait;

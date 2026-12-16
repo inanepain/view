@@ -29,7 +29,7 @@ use Inane\Stdlib\Enum\CoreEnumTrait;
 /**
  * Action
  *
- * @version 0.1.0
+ * @version $Version$
  */
 enum Action: string implements CoreEnumInterface {
     case Start = 'start';

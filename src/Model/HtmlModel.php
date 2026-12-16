@@ -28,6 +28,8 @@ namespace Inane\View\Model;
  * Class HtmlModel
  *
  * Model with renders items to HTML.
+ *
+ * @version $Version$
  */
 class HtmlModel extends AbstractModel {
     protected array $optionProperties = [

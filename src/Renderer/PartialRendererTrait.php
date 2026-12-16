@@ -27,6 +27,8 @@ use Inane\View\Exception\RuntimeException;
 
 /**
  * Renders partial templates and collections of variable sets.
+ *
+ * @version $Version$
  */
 trait PartialRendererTrait {
     /**

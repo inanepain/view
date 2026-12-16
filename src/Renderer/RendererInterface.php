@@ -26,7 +26,7 @@ namespace Inane\View\Renderer;
 /**
  * Renderer Interface
  *
- * @version 0.2.0
+ * @version $Version$
  */
 interface RendererInterface {
     /**

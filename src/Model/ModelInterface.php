@@ -28,6 +28,8 @@ use Inane\Stdlib\Array\OptionsInterface;
 
 /**
  * Interface Model
+ *
+ * @version $Version$
  */
 interface ModelInterface {
 	public int $status { get; }

@@ -28,6 +28,8 @@ namespace Inane\View\Model;
  * Class TextModel
  *
  * Model with renders items to plain text.
+ *
+ * @version $Version$
  */
 class TextModel extends AbstractModel {
 	/**

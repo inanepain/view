@@ -1,5 +1,24 @@
 <?php
 
+/**
+ * HtmlView
+ *
+ * Inane Library
+ *
+ * $Id$
+ *
+ * $Date$
+ *
+ * PHP version 8.6
+ *
+ * @author   Philip Michael Raab <philip@inane.co.za>
+ * @package  inanepain\view
+ * @category view
+ *
+ * @license  UNLICENSE
+ * @license  https://unlicense.org/UNLICENSE UNLICENSE
+ */
+
 declare(strict_types=1);
 
 namespace Inane\View;
@@ -18,7 +37,11 @@ use function in_array;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 
-/** Renders HTML models and their nested template trees. */
+/**
+ * Renders HTML models and their nested template trees.
+ *
+ * @version $Version$
+ */
 class HtmlView extends View {
     protected string $contentType = 'text/html; charset=UTF-8';
 

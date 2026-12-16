@@ -29,6 +29,8 @@ namespace Inane\View;
  * Provides a base structure for managing view data and rendering content. All
  * concrete views must implement the `render` method to produce a string output
  * for the configured content type.
+ *
+ * @version $Version$
  */
 abstract class View {
     /**

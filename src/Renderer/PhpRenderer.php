@@ -52,7 +52,7 @@ use const GLOB_NOSORT;
  * Renders php files.
  * Typically, with the .phtml extension.
  *
- * @version 0.2.0
+ * @version $Version$
  */
 class PhpRenderer implements RendererInterface {
     use PartialRendererTrait;

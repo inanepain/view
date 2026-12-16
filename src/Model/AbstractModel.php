@@ -43,6 +43,8 @@ use function property_exists;
  * - Variables Container
  * - Which, if any, template to use
  * - And the renderer used to compile everything
+ *
+ * @version $Version$
  */
 abstract class AbstractModel implements ViewModelInterface {
     /**

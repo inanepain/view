@@ -41,14 +41,24 @@ use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
 use const PREG_SET_ORDER;
 
+/**
+ * Fluent HTML builder.
+ *
+ * Records dynamic method calls (e.g. `divStart()`, `divEnd()`, `br()`) and renders them as HTML.
+ *
+ * @version $Version$
+ */
 class HtmlBuilder implements Stringable {
+    /**
+     * @var array<string, string> builder options (doctype and language)
+     */
     private array $options = [
         'doctype' => 'HTML',
         'lang'    => 'en',
     ];
 
     /**
-     * @var array stored html structure commands
+     * @var array[] stored html structure commands as [method name, arguments] pairs
      */
     private array $elementsList = [];
 
@@ -73,9 +83,9 @@ class HtmlBuilder implements Stringable {
     /**
      * Kicks off a new build process
      *
-     * @param string $stylesheetPosition
+     * @param string $stylesheetPosition location where to add style sheets
      *
-     * @return static HtmlBuilder
+     * @return static new builder instance
      */
     public static function create(string $stylesheetPosition = 'footer'): static {
         return new static($stylesheetPosition);
@@ -84,16 +94,18 @@ class HtmlBuilder implements Stringable {
     /**
      * Parses the method to determine the tag and action.
      *
-     * @param string $calledMethod
+     * @param string $calledMethod the dynamically called method name
      *
-     * @return (string|\Inane\View\Helper\Action)[]
+     * @return (string|\Inane\View\Helper\Action)[] tag name and action pair
      */
     protected function parseMethodName(string $calledMethod): array {
+        // Split the name into a tag and an optional Start/End suffix.
         preg_match_all('/(?<tag>[a-z]+[0-9]?)(?<action>Start|End)?/', $calledMethod, $matches, PREG_SET_ORDER);
         @[
             'tag'    => $tag,
             'action' => $action,
         ] = $matches[0] + ['action' => 'None'];
+        // Elements without a suffix are self-closing or raw content.
         $action = $action ? Action::tryFromName($action, true) : Action::None;
 
         return [
@@ -127,6 +139,7 @@ class HtmlBuilder implements Stringable {
             $css = implode(';', array_filter($declarations, 'strlen'));
         }
 
+        // Escape so the value is safe inside an HTML attribute.
         return htmlspecialchars(
             $css,
             ENT_QUOTES | ENT_SUBSTITUTE,
@@ -146,11 +159,13 @@ class HtmlBuilder implements Stringable {
      * @return string html string
      */
     public function render(): string {
+        // Selector => declarations collected for the generated <style> block.
         $stylesList = [];
         //        $output = "<!DOCTYPE {$this->options['doctype']}><html lang=\"{$this->options['lang']}\">";
         $output = '';
 
         foreach($this->elementsList as $currElement) {
+            // First argument holds the attributes (array) or raw contents (string).
             $parameters = $currElement[1][0] ?? '';
             $paramsList = [];
             $params = '';
@@ -158,6 +173,7 @@ class HtmlBuilder implements Stringable {
             $currSelector = '';
             $styleTag = 'style';
 
+            // Split attributes into plain attributes, inline style and selector based style.
             if (is_array($parameters)) {
                 foreach($parameters as $key => $val) {
                     if ($key === 'styleSelector')
@@ -173,10 +189,12 @@ class HtmlBuilder implements Stringable {
                 $action,
             ] = $this->parseMethodName($currElement[0]);
 
+            // Inline style goes into the tag unless a selector was given, in which case it is collected.
             if (!empty($paramsList)) $styleTag = ' ' . $styleTag;
             if ($currSelector === '' && $currStyle !== '') $params .= "$styleTag=\"$currStyle\"";
             elseif ($currSelector !== '' && $currStyle !== '') $stylesList[$currSelector] = $currStyle;
 
+            // Opening/closing tags, or self-closing/raw content when no action.
             if ($action !== Action::None) {
                 if ($action === Action::Start) {
                     $output .= '<' . $tag . $params . '>';
@@ -191,6 +209,7 @@ class HtmlBuilder implements Stringable {
                 else $output .= '<' . $tag . $params . ' />';
             }
         }
+        // Build the style block from selector based styles.
         $cssCode = '<style>';
         if (count($stylesList) > 0) {
             foreach($stylesList as $sKey => $sVal) {
@@ -215,7 +234,7 @@ class HtmlBuilder implements Stringable {
      * @param string $name      method name
      * @param array  $arguments method arguments
      *
-     * @return mixed $this
+     * @return mixed this instance for chaining
      */
     public function __call(string $name, array $arguments): mixed {
         $this->elementsList[] = [

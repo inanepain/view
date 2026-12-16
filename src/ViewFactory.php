@@ -29,9 +29,12 @@ use Inane\View\Model\JsonModel;
 use Inane\View\Model\TextModel;
 use Inane\View\Model\ViewModelInterface;
 use Inane\View\Renderer\PhpRenderer;
+use InvalidArgumentException;
 
 /**
  * A factory class for creating instances of various view types.
+ *
+ * @version $Version$
  */
 class ViewFactory {
     public static function createForModel(ViewModelInterface $model, ?PhpRenderer $renderer = null): View {
@@ -60,7 +63,7 @@ class ViewFactory {
      *
      * @return View The created view instance corresponding to the specified format.
      *
-     * @throws InvalidArgumentException If the specified format is not recognised.
+     * @throws InvalidArgumentException|RuntimeException If the specified format is not recognised.
      */
     public static function create(string $format, ...$args): View {
         return self::createForFormat($format, ...$args);

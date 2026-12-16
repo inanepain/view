@@ -33,6 +33,8 @@ use RuntimeException;
  * Class View
  *
  * Model with renders items to HTML.
+ *
+ * @version $Version$
  */
 #[ConfigAwareAttribute]
 class ViewManager {

@@ -27,7 +27,9 @@ namespace Inane\View\Model;
 /**
  * Class JsonModel
  *
- * Model with renders items to json.
+ * Model with renders items to JSON.
+ *
+ * @version $Version$
  */
 class JsonModel extends AbstractModel {
     /**

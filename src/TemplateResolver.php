@@ -31,6 +31,8 @@ use function str_contains;
 
 /**
  * Resolves logical template names to concrete file paths.
+ *
+ * @version $Version$
  */
 class TemplateResolver {
     //#region Properties

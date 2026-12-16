@@ -9,7 +9,7 @@
  *
  * $Date$
  *
- * PHP version 8.5
+ * PHP version 8.6
  *
  * @author   Philip Michael Raab <philip@cathedral.co.za>
  * @package  inanepain\view
@@ -32,6 +32,8 @@ use function is_array;
 
 /**
  * Repeats an HTTP template for each variable set.
+ *
+ * @version $Version$
  */
 class IterativeView extends HtmlView {
     private readonly array $items;

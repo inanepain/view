@@ -34,6 +34,8 @@ use function is_array;
  *
  * Supports nested views by rendering them first and decoding their JSON
  * representation back into arrays to be composed into the parent structure.
+ *
+ * @version $Version$
  */
 class JsonView extends View {
     /**
