@@ -6,6 +6,7 @@
  * View layer with models for the most common content types.
  *
  * $Id$
+ *
  * $Date$
  *
  * PHP version 8.5
@@ -16,8 +17,6 @@
  *
  * @license UNLICENSE
  * @license https://unlicense.org/UNLICENSE UNLICENSE
- *
- * _version_ $version
  */
 
 declare(strict_types=1);
@@ -46,7 +45,7 @@ interface ModelInterface {
 	 *
 	 * @param string               $name  The name of the option to set.
 	 * @param HttpStatus|bool|int|string|array $value Model option value.
-	 * 
+	 *
 	 * @return self                Returns the current instance for method chaining.
 	 *
 	 * @throws \TypeError If the option has an incompatible value.
