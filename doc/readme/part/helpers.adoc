@@ -1,0 +1,104 @@
+= HTML Helpers
+
+== HtmlBuilder
+
+`HtmlBuilder` builds markup from method calls. `<tag>Start` opens an element, `<tag>End` closes it, a tag name alone writes a self-closing element and `contents` writes text. Tag names are lower case, with an optional digit, such as `h1`.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Helper\HtmlBuilder;
+
+echo HtmlBuilder::create()
+    ->divStart(['class' => 'note'])
+    ->h1Start()->contents('Title')->h1End()
+    ->br()
+    ->divEnd();
+----
+
+.Output
+[source,html]
+----
+<div class="note"><h1>Title</h1><br /></div>
+----
+
+WARNING: `HtmlBuilder` writes attribute values and `contents` as given. Escape anything from a user, or use the element helpers.
+
+The `style` attribute accepts a string or an array and is escaped. With `styleSelector` the style is collected into a `<style>` block instead, written before `</body>`, or before `</head>` with `HtmlBuilder::create('head')`. Without that closing tag the collected styles are not written.
+
+== Element Helpers
+
+`Form`, `Label`, `Input` and `Button` extend `HtmlBuilder` through the abstract `Element` class, and escape the values and text given to their factory methods.
+
+[cols="2,3"]
+|===
+| Method | Creates
+
+| `Form::post($action, $attributes)` | An opened form. `add` appends children, `close` ends it.
+| `Label::forField($id, $text, $attributes)` | A label for a control.
+| `Input::text($name, $value, $attributes)` | A text input.
+| `Input::password($name, $attributes)` | A password input, never pre-filled.
+| `Input::hidden($name, $value)` | A hidden input.
+| `Button::submit($text, $attributes)` | A submit button.
+|===
+
+Text and password inputs use their name as `id` unless one is given. An attribute set to `true` is written as a boolean attribute; `false` or `null` leaves it out.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Helper\{Button, Form, Input, Label};
+
+echo Form::post('/login', ['class' => 'login'])
+    ->add(
+        Label::forField('username', 'Username'),
+        Input::text('username', 'a "quoted" name', ['required' => true]),
+        Button::submit('Log in'),
+    )
+    ->close();
+----
+
+.Output (line breaks added)
+[source,html]
+----
+<form method="post" action="/login" class="login">
+<label for="username">Username</label>
+<input type="text" name="username" value="a &quot;quoted&quot; name" required="required" id="username" />
+<button type="submit">Log in</button>
+</form>
+----
+
+`add` writes its children as they are, so pass it elements that escape their own values. The helpers do not add CSRF protection; include your token with `Input::hidden`.
+
+A helper for another element extends `Element` and uses its `attributes` and `escape` methods.
+
+== jQuery
+
+`jQuery` builds a jQuery call chain as JavaScript. The selector is written as given, so quote a CSS selector.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Helper\jQuery;
+
+echo new jQuery("'#panel'")
+    ->find('p')
+    ->css('color', 'blue')
+    ->output();
+----
+
+.Output
+[source,javascript]
+----
+jQuery('#panel').find('p').css('color','blue');
+----
+
+A callable argument is run and its return value becomes the body of a JavaScript function.
+
+WARNING: Other arguments are quoted but not escaped, and a string naming a PHP function counts as callable. Never pass user input.

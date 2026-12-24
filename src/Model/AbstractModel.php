@@ -133,9 +133,9 @@ abstract class AbstractModel implements ViewModelInterface {
      *
      * @param string $name The name of the variable to retrieve.
      *
-     * @return null|bool|string|array The value of the variable, which can be null, boolean, string, or array.
+     * @return mixed The value of the variable, or null when there is none.
      */
-    public function getVariable(string $name): null|bool|string|array {
+    public function getVariable(string $name): mixed {
         if (array_key_exists($name, $this->variables))
             return $this->variables[$name];
 

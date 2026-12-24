@@ -27,6 +27,7 @@ use Inane\View\Model\TextModel;
 
 use function implode;
 use function is_array;
+use function preg_replace;
 use function str_repeat;
 
 use const PHP_EOL;
@@ -68,6 +69,10 @@ class TextView extends View {
                 if (is_array($value)) {
                     $lines[] = "{$prefix}{$key}:";
                     $lines[] = $this->processData($value, $indent + 1);
+                } elseif ($value instanceof View) {
+                    $lines[] = "{$prefix}{$key}:";
+                    // Indent every line of the child beneath its key.
+                    $lines[] = preg_replace('/^/m', "$prefix  ", $value->render());
                 } else {
                     $lines[] = "{$prefix}{$key}: {$value}";
                 }

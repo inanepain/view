@@ -1,0 +1,91 @@
+= Models and Views
+
+A model holds variables and response options. A view turns a model into a string.
+
+[cols="1,1,2"]
+|===
+| Model | View | Content type
+
+| `HtmlModel` | `HtmlView` | `text/html; charset=UTF-8`
+| `JsonModel` | `JsonView` | `application/json`
+| `TextModel` | `TextView` | `text/plain`
+|===
+
+== Model Options
+
+The constructor takes `variables` and `options`. Options can be changed later with `setOption`; unknown names are ignored.
+
+[cols="1,3"]
+|===
+| Option | Purpose
+
+| `status` | HTTP status code, `200` by default. An unknown code throws `ValueError`.
+| `headers` | Response headers, merged with the existing ones.
+| `useLayout` | Whether the application should wrap the output in its layout. `TextModel` defaults to `false`. The views ignore it.
+| `template` | Template name, `HtmlModel` only.
+| `flags` | JSON encoding flags, `JsonModel` only, `JSON_PRETTY_PRINT` by default.
+|===
+
+== ViewManager
+
+`ViewManager::createView` returns the view matching a model, and `render` returns its output. A renderer is only needed for HTML models.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Model\{JsonModel, TextModel};
+use Inane\View\ViewManager;
+
+$manager = new ViewManager();
+
+echo $manager->render(new JsonModel(['name' => 'Ada'])), PHP_EOL;
+echo $manager->render(new TextModel(['name' => 'Ada', 'skills' => ['main' => 'maths']])), PHP_EOL;
+----
+
+.Output
+[source,text]
+----
+{
+    "name": "Ada"
+}
+name: Ada
+skills:
+  main: maths
+----
+
+`ViewManager` and `ViewFactory::createForModel` encode a JSON model with its `flags` option. A `JsonView` constructed directly uses its own `$options` argument instead.
+
+`ViewFactory::createForModel` does the same mapping as the manager. `ViewFactory::createForFormat` (alias `create`) takes `html`, `json` or `text` followed by the arguments of that view's constructor.
+
+== Nesting JSON and Text Views
+
+`nest` places one view inside another, and `setData` sets a single value. A `TextView` writes a nested view on the lines below its key, indented.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\JsonView;
+
+$view = new JsonView(['status' => 'ok'], 0);
+$view->nest('user', new JsonView(['name' => 'Ada']));
+
+echo $view->render();
+----
+
+.Output
+[source,json]
+----
+{"status":"ok","user":{"name":"Ada"}}
+----
+
+== Templates
+
+`PhpRenderer` takes one directory or a list of directories. A template name is looked up without its `.phtml` extension, in each directory and its immediate subdirectories. Give a path, such as `user/login`, when names repeat. Add directories with `addTemplateStack` and change extensions with `setTemplateExtensions`.
+
+Templates bound to an `HtmlView` can escape values with `$this->escape($value)`.
+
+`TemplateResolver::resolve` is a separate, static lookup returning a file path below `views`. A name is taken from `pages`, or from the directory of its prefix: `layouts:`, `partials:`, `components:`, `pages:` or `errors:`. `TemplateResolver::addPath` adds or replaces a prefix. A missing file throws `Inane\Stdlib\Exception\RuntimeException`.

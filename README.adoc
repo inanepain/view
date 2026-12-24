@@ -6,7 +6,7 @@
 :keywords: php, inanepain, library, view, model, renderer, template, content, cms
 :homepage: https://github.com/inanepain/view
 :revnumber: 0.1.0
-:revdate: 2025-10-29
+:revdate: 2026-12-24
 :copyright: Unlicense
 :experimental:
 :hide-uri-scheme:
@@ -38,6 +38,101 @@
 ----
 composer require {pkg-id}
 ----
+
+:leveloffset!:
+:leveloffset: +2
+
+= Models and Views
+
+A model holds variables and response options. A view turns a model into a string.
+
+[cols="1,1,2"]
+|===
+| Model | View | Content type
+
+| `HtmlModel` | `HtmlView` | `text/html; charset=UTF-8`
+| `JsonModel` | `JsonView` | `application/json`
+| `TextModel` | `TextView` | `text/plain`
+|===
+
+== Model Options
+
+The constructor takes `variables` and `options`. Options can be changed later with `setOption`; unknown names are ignored.
+
+[cols="1,3"]
+|===
+| Option | Purpose
+
+| `status` | HTTP status code, `200` by default. An unknown code throws `ValueError`.
+| `headers` | Response headers, merged with the existing ones.
+| `useLayout` | Whether the application should wrap the output in its layout. `TextModel` defaults to `false`. The views ignore it.
+| `template` | Template name, `HtmlModel` only.
+| `flags` | JSON encoding flags, `JsonModel` only, `JSON_PRETTY_PRINT` by default.
+|===
+
+== ViewManager
+
+`ViewManager::createView` returns the view matching a model, and `render` returns its output. A renderer is only needed for HTML models.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Model\{JsonModel, TextModel};
+use Inane\View\ViewManager;
+
+$manager = new ViewManager();
+
+echo $manager->render(new JsonModel(['name' => 'Ada'])), PHP_EOL;
+echo $manager->render(new TextModel(['name' => 'Ada', 'skills' => ['main' => 'maths']])), PHP_EOL;
+----
+
+.Output
+[source,text]
+----
+{
+    "name": "Ada"
+}
+name: Ada
+skills:
+  main: maths
+----
+
+`ViewManager` and `ViewFactory::createForModel` encode a JSON model with its `flags` option. A `JsonView` constructed directly uses its own `$options` argument instead.
+
+`ViewFactory::createForModel` does the same mapping as the manager. `ViewFactory::createForFormat` (alias `create`) takes `html`, `json` or `text` followed by the arguments of that view's constructor.
+
+== Nesting JSON and Text Views
+
+`nest` places one view inside another, and `setData` sets a single value. A `TextView` writes a nested view on the lines below its key, indented.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\JsonView;
+
+$view = new JsonView(['status' => 'ok'], 0);
+$view->nest('user', new JsonView(['name' => 'Ada']));
+
+echo $view->render();
+----
+
+.Output
+[source,json]
+----
+{"status":"ok","user":{"name":"Ada"}}
+----
+
+== Templates
+
+`PhpRenderer` takes one directory or a list of directories. A template name is looked up without its `.phtml` extension, in each directory and its immediate subdirectories. Give a path, such as `user/login`, when names repeat. Add directories with `addTemplateStack` and change extensions with `setTemplateExtensions`.
+
+Templates bound to an `HtmlView` can escape values with `$this->escape($value)`.
+
+`TemplateResolver::resolve` is a separate, static lookup returning a file path below `views`. A name is taken from `pages`, or from the directory of its prefix: `layouts:`, `partials:`, `components:`, `pages:` or `errors:`. `TemplateResolver::addPath` adds or replaces a prefix. A missing file throws `Inane\Stdlib\Exception\RuntimeException`.
 
 :leveloffset!:
 :leveloffset: +2
@@ -210,5 +305,113 @@ echo $manager->render($page);
 The `label` child inherits each row's `name` and `role`. Its rendered output is available as `$this->label` in `row.phtml`; `$label` would produce the same output. Likewise, `page.phtml` can use either `$rows` or `$this->rows` for its rendered child. Here `$this` is the bound model context, not the renderer.
 
 Calling `$page->render($renderer)` directly produces the same result as the manager. Explicit variables on the `label` child would override inherited row values. The same model tree can be rendered again, including when the `items` constructor argument is a generator.
+
+:leveloffset!:
+:leveloffset: +2
+
+= HTML Helpers
+
+== HtmlBuilder
+
+`HtmlBuilder` builds markup from method calls. `<tag>Start` opens an element, `<tag>End` closes it, a tag name alone writes a self-closing element and `contents` writes text. Tag names are lower case, with an optional digit, such as `h1`.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Helper\HtmlBuilder;
+
+echo HtmlBuilder::create()
+    ->divStart(['class' => 'note'])
+    ->h1Start()->contents('Title')->h1End()
+    ->br()
+    ->divEnd();
+----
+
+.Output
+[source,html]
+----
+<div class="note"><h1>Title</h1><br /></div>
+----
+
+WARNING: `HtmlBuilder` writes attribute values and `contents` as given. Escape anything from a user, or use the element helpers.
+
+The `style` attribute accepts a string or an array and is escaped. With `styleSelector` the style is collected into a `<style>` block instead, written before `</body>`, or before `</head>` with `HtmlBuilder::create('head')`. Without that closing tag the collected styles are not written.
+
+== Element Helpers
+
+`Form`, `Label`, `Input` and `Button` extend `HtmlBuilder` through the abstract `Element` class, and escape the values and text given to their factory methods.
+
+[cols="2,3"]
+|===
+| Method | Creates
+
+| `Form::post($action, $attributes)` | An opened form. `add` appends children, `close` ends it.
+| `Label::forField($id, $text, $attributes)` | A label for a control.
+| `Input::text($name, $value, $attributes)` | A text input.
+| `Input::password($name, $attributes)` | A password input, never pre-filled.
+| `Input::hidden($name, $value)` | A hidden input.
+| `Button::submit($text, $attributes)` | A submit button.
+|===
+
+Text and password inputs use their name as `id` unless one is given. An attribute set to `true` is written as a boolean attribute; `false` or `null` leaves it out.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Helper\{Button, Form, Input, Label};
+
+echo Form::post('/login', ['class' => 'login'])
+    ->add(
+        Label::forField('username', 'Username'),
+        Input::text('username', 'a "quoted" name', ['required' => true]),
+        Button::submit('Log in'),
+    )
+    ->close();
+----
+
+.Output (line breaks added)
+[source,html]
+----
+<form method="post" action="/login" class="login">
+<label for="username">Username</label>
+<input type="text" name="username" value="a &quot;quoted&quot; name" required="required" id="username" />
+<button type="submit">Log in</button>
+</form>
+----
+
+`add` writes its children as they are, so pass it elements that escape their own values. The helpers do not add CSRF protection; include your token with `Input::hidden`.
+
+A helper for another element extends `Element` and uses its `attributes` and `escape` methods.
+
+== jQuery
+
+`jQuery` builds a jQuery call chain as JavaScript. The selector is written as given, so quote a CSS selector.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Helper\jQuery;
+
+echo new jQuery("'#panel'")
+    ->find('p')
+    ->css('color', 'blue')
+    ->output();
+----
+
+.Output
+[source,javascript]
+----
+jQuery('#panel').find('p').css('color','blue');
+----
+
+A callable argument is run and its return value becomes the body of a JavaScript function.
+
+WARNING: Other arguments are quoted but not escaped, and a string naming a PHP function counts as callable. Never pass user input.
 
 :leveloffset!:

@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace Inane\View\Model;
 
+use const JSON_PRETTY_PRINT;
+
 
 /**
  * Class JsonModel
@@ -32,6 +34,19 @@ namespace Inane\View\Model;
  * @version $Version$
  */
 class JsonModel extends AbstractModel {
+    protected array $optionProperties = [
+        'httpStatus',
+        'status',
+        'headers',
+        'useLayout',
+        'flags',
+    ];
+
+    /**
+     * @var int JSON encoding flags.
+     */
+    public protected(set) int $flags = JSON_PRETTY_PRINT;
+
     /**
 	 * @var array http headers
 	 */

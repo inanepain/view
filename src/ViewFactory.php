@@ -39,7 +39,7 @@ use InvalidArgumentException;
 class ViewFactory {
     public static function createForModel(ViewModelInterface $model, ?PhpRenderer $renderer = null): View {
         return match (true) {
-            $model instanceof JsonModel => new JsonView($model, $model->getOption('flags') ?? JSON_PRETTY_PRINT),
+            $model instanceof JsonModel => new JsonView($model, $model->flags),
             $model instanceof TextModel => new TextView($model),
             $model instanceof HtmlModel => new HtmlView($renderer ?? throw new RuntimeException('HTML rendering requires a PHP renderer.'), $model),
             default => throw new RuntimeException('No view is available for this model type.'),
