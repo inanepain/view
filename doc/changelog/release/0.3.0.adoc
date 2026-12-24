@@ -1,0 +1,34 @@
+= 0.3.0 @2026 Dec 24
+:author: Philip Michael Raab
+:email: <philip@cathedral.co.za>
+:revnumber: 0.3.0
+:revdate: 2026-12-24
+:copyright: Unlicense
+:experimental:
+:icons: font
+:source-highlighter: highlight.js
+:sectnums!:
+:toc: auto
+:sectanchors:
+
+* new: `RendererInterface::renderTemplate` Core render function, takes resolved template and renders
+* new: A view that uses models, variables and renderers to build views
+* new: the new view structure is easy to extend to add bells and whistles
+* new: `Element` base class for element helpers that escape their values
+* new: `Form`, `Label`, `Input` and `Button` helpers
+* update: documented models, views and HTML helpers
+* fix: `JsonModel` accepts the `flags` option used by `ViewFactory`
+* update: tests for models, views, renderers, template lookup and helpers
+* fix: `TextView` renders nested views
+* fix: `getVariable` returns variables of any type
+* new: `Email` helper for `mailto:` links
+* update: documented `HtmlView`, string templates and reading models
+* new: `HtmlModel`, `JsonModel` and `TextModel` view models with `HtmlView`, `JsonView` and `TextView`
+* new: `IterativeView` repeats a template for each set of variables
+* new: `ViewFactory` and `ViewManager` create and render views for models
+* new: `TemplateResolver` resolves logical names such as `layouts:main`
+* new: `renderPartial` and `renderEach` on renderers
+* new: `HtmlBuilder` and `jQuery` fluent builders
+* update: `PhpRenderer` cleans up output buffers on errors and template data no longer overwrites local variables
+* update: `StringRenderer` does not reprocess inserted values and rejects non-stringable variables
+* update: requires PHP 8.6
