@@ -57,6 +57,33 @@ final class ViewTest extends TestCase {
     }
 
     /**
+     * Values keep their type, including in nested views.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testJsonTypes(): void {
+        $data = ['true' => true, 'false' => false, 'null' => null, 'int' => 1, 'float' => 1.5, 'code' => '007', 'exp' => '1e3'];
+        $json = '{"true":true,"false":false,"null":null,"int":1,"float":1.5,"code":"007","exp":"1e3"}';
+        $view = new JsonView($data, 0);
+
+        self::assertSame($json, $view->render());
+        self::assertSame('{"child":' . $json . '}', new JsonView(['child' => $view], 0)->render());
+    }
+
+    /**
+     * Numeric strings are converted only when asked for.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testJsonNumericCheck(): void {
+        self::assertSame('{"id":7}', new JsonView(['id' => '7'], JSON_NUMERIC_CHECK)->render());
+    }
+
+    /**
      * Variables are written as lines, with nested arrays indented.
      *
      * @return void
@@ -67,6 +94,19 @@ final class ViewTest extends TestCase {
         $view = new TextView(['name' => 'Ada', 'skills' => ['main' => 'maths']]);
 
         self::assertSame(implode(PHP_EOL, ['name: Ada', 'skills:', '  main: maths']), $view->render());
+    }
+
+    /**
+     * Booleans and null are written as words, other values as they are.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testTextTypes(): void {
+        $view = new TextView(['true' => true, 'list' => ['false' => false, 'null' => null], 'zero' => 0, 'empty' => '']);
+
+        self::assertSame(implode(PHP_EOL, ['true: true', 'list:', '  false: false', '  null: null', 'zero: 0', 'empty: ']), $view->render());
     }
 
     /**

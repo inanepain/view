@@ -25,6 +25,7 @@ namespace Inane\View;
 
 use Inane\Stdlib\Json;
 use Inane\View\Model\JsonModel;
+use Stringable;
 
 use function array_map;
 use function is_array;
@@ -56,27 +57,35 @@ class JsonView extends View {
     }
 
     /**
-     * @inheritDoc
+     * Encodes the data, keeping the type of each value.
+     *
+     * @return string JSON.
+     *
+     * @throws \Inane\Stdlib\Exception\JsonException If a nested view cannot be decoded.
      */
     public function render(): string {
         // Process nested views
         $processedData = $this->processData($this->data);
-        return Json::encode($processedData, ['flags' => $this->options]);
+
+        // Numeric strings stay strings unless the flags include JSON_NUMERIC_CHECK.
+        return Json::encode($processedData, ['numeric' => false, 'flags' => $this->options]);
     }
 
     /**
-     * Recursively process data to ensure nested views are rendered and decoded.
+     * Replaces nested views with their decoded data and stringable objects with strings.
      *
-     * @param array<string, mixed>|string|View $data
+     * @param mixed $data Value to prepare.
      *
-     * @return array<string, mixed>|string
+     * @return mixed Prepared value.
+     *
+     * @throws \Inane\Stdlib\Exception\JsonException If a nested view cannot be decoded.
      */
-    private function processData(string|array|View $data): array|string {
-        if (is_array($data)) {
-            return array_map([$this, 'processData'], $data);
-        }
-        return $data instanceof View
-            ? Json::decode($data->render())
-            : $data;
+    private function processData(mixed $data): mixed {
+        return match (true) {
+            is_array($data) => array_map($this->processData(...), $data),
+            $data instanceof View => Json::decode($data->render()),
+            $data instanceof Stringable => (string)$data,
+            default => $data,
+        };
     }
 }

@@ -55,9 +55,16 @@ class TextView extends View {
     /**
      * Recursively convert data into a plain text representation.
      *
-     * @param mixed $data
+     * Booleans and null are written as the words true, false and null.
+     *
+     * @param mixed $data   Value to write.
+     * @param int   $indent Nesting level.
+     *
+     * @return string Plain text.
+     *
+     * @throws \Throwable If a nested view fails to render.
      */
-    private function processData($data, int $indent = 0): string {
+    private function processData(mixed $data, int $indent = 0): string {
         if ($data instanceof View) {
             return $data->render();
         }
@@ -74,12 +81,17 @@ class TextView extends View {
                     // Indent every line of the child beneath its key.
                     $lines[] = preg_replace('/^/m', "$prefix  ", $value->render());
                 } else {
-                    $lines[] = "{$prefix}{$key}: {$value}";
+                    $lines[] = "{$prefix}{$key}: {$this->processData($value)}";
                 }
             }
             return implode(PHP_EOL, $lines);
         }
 
-        return (string) $data;
+        return match ($data) {
+            true => 'true',
+            false => 'false',
+            null => 'null',
+            default => (string)$data,
+        };
     }
 }

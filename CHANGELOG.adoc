@@ -18,6 +18,25 @@ Version: $Id$ ($Date$)
 
 :leveloffset: +2
 
+= 0.4.0-dev @2027 Xxx xx
+:author: Philip Michael Raab
+:email: <philip@cathedral.co.za>
+:revnumber: 0.4.0
+:revdate: 2027-xx-xx
+:copyright: Unlicense
+:experimental:
+:icons: font
+:source-highlighter: highlight.js
+:sectnums!:
+:toc: auto
+:sectanchors:
+
+* fix: `JsonView` keeps booleans, numeric strings and `null` as they are
+* fix: `TextView` writes booleans and `null` as `true`, `false` and `null`
+
+:leveloffset!:
+:leveloffset: +2
+
 = 0.3.0 @2026 Dec 24
 :author: Philip Michael Raab
 :email: <philip@cathedral.co.za>
