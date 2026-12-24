@@ -25,6 +25,7 @@ namespace Inane\View\Tests;
 
 use Inane\View\Helper\{
     Button,
+    Email,
     Form,
     Input,
     Label};
@@ -73,6 +74,36 @@ final class HelperTest extends TestCase {
         self::assertStringContainsString("action=\"$escaped\"", (string)Form::post($bad));
         self::assertSame("<label for=\"a\">$escaped</label>", (string)Label::forField('a', $bad));
         self::assertSame("<button type=\"submit\">$escaped</button>", (string)Button::submit($bad));
+    }
+
+    /**
+     * An address becomes a mailto link.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testEmail(): void {
+        self::assertSame('<a href="mailto:ada@example.com">ada@example.com</a>', (string)Email::link('ada@example.com'));
+        self::assertSame(
+            '<a href="mailto:ada@example.com" class="email">Ada &amp; co</a>',
+            (string)Email::link('ada@example.com', 'Ada & co', ['class' => 'email']),
+        );
+        self::assertSame('', (string)Email::link(''));
+    }
+
+    /**
+     * An address cannot add mail headers or markup.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testEmailEncoding(): void {
+        self::assertSame(
+            '<a href="mailto:a@b.com%3Fsubject%3D%22%3Ci%3E">a@b.com?subject=&quot;&lt;i&gt;</a>',
+            (string)Email::link('a@b.com?subject="<i>'),
+        );
     }
 
     /**

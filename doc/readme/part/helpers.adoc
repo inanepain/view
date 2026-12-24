@@ -30,7 +30,7 @@ The `style` attribute accepts a string or an array and is escaped. With `styleSe
 
 == Element Helpers
 
-`Form`, `Label`, `Input` and `Button` extend `HtmlBuilder` through the abstract `Element` class, and escape the values and text given to their factory methods.
+`Form`, `Label`, `Input`, `Button` and `Email` extend `HtmlBuilder` through the abstract `Element` class, and escape the values and text given to their factory methods.
 
 [cols="2,3"]
 |===
@@ -42,6 +42,7 @@ The `style` attribute accepts a string or an array and is escaped. With `styleSe
 | `Input::password($name, $attributes)` | A password input, never pre-filled.
 | `Input::hidden($name, $value)` | A hidden input.
 | `Button::submit($text, $attributes)` | A submit button.
+| `Email::link($address, $text, $attributes)` | A `mailto:` link, showing the address unless text is given. An empty address writes nothing.
 |===
 
 Text and password inputs use their name as `id` unless one is given. An attribute set to `true` is written as a boolean attribute; `false` or `null` leaves it out.

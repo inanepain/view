@@ -70,6 +70,8 @@ The constructor takes `variables` and `options`. Options can be changed later wi
 | `flags` | JSON encoding flags, `JsonModel` only, `JSON_PRETTY_PRINT` by default.
 |===
 
+`getVariable` returns one variable, or `null` when there is none. `getOptions` returns all options together, which can be passed to another model.
+
 == ViewManager
 
 `ViewManager::createView` returns the view matching a model, and `render` returns its output. A renderer is only needed for HTML models.
@@ -124,6 +126,35 @@ echo $view->render();
 [source,json]
 ----
 {"status":"ok","user":{"name":"Ada"}}
+----
+
+== HtmlView
+
+An `HtmlView` is built from a `PhpRenderer` and an `HtmlModel`. `setData` sets a value that overrides the model variable of the same name, and `renderPartial` renders another template with its own variables. Child views are described under Model Trees.
+
+== String Templates
+
+`StringRenderer` takes its named templates in the constructor. Add more with `addTemplate` or `addTemplates`, and read them with `getTemplateStack`. `renderPartial` renders a template by name.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Renderer\StringRenderer;
+
+$renderer = new StringRenderer(['hello' => 'Hello {$name}']);
+$renderer->addTemplate('bye', 'Bye {$name}');
+
+echo $renderer->renderPartial('hello', ['name' => 'Ada']), PHP_EOL;
+echo $renderer->renderPartial('bye', ['name' => 'Ada']), PHP_EOL;
+----
+
+.Output
+[source,text]
+----
+Hello Ada
+Bye Ada
 ----
 
 == Templates
@@ -341,7 +372,7 @@ The `style` attribute accepts a string or an array and is escaped. With `styleSe
 
 == Element Helpers
 
-`Form`, `Label`, `Input` and `Button` extend `HtmlBuilder` through the abstract `Element` class, and escape the values and text given to their factory methods.
+`Form`, `Label`, `Input`, `Button` and `Email` extend `HtmlBuilder` through the abstract `Element` class, and escape the values and text given to their factory methods.
 
 [cols="2,3"]
 |===
@@ -353,6 +384,7 @@ The `style` attribute accepts a string or an array and is escaped. With `styleSe
 | `Input::password($name, $attributes)` | A password input, never pre-filled.
 | `Input::hidden($name, $value)` | A hidden input.
 | `Button::submit($text, $attributes)` | A submit button.
+| `Email::link($address, $text, $attributes)` | A `mailto:` link, showing the address unless text is given. An empty address writes nothing.
 |===
 
 Text and password inputs use their name as `id` unless one is given. An attribute set to `true` is written as a boolean attribute; `false` or `null` leaves it out.

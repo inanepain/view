@@ -110,6 +110,18 @@ final class ViewTest extends TestCase {
     }
 
     /**
+     * The JSON and text views render the variables of their models.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testModelVariables(): void {
+        self::assertSame('{"name":"Ada"}', new JsonView(new JsonModel(['name' => 'Ada']), 0)->render());
+        self::assertSame('name: Ada', new TextView(new TextModel(['name' => 'Ada']))->render());
+    }
+
+    /**
      * Each model gets the view of its content type.
      *
      * @return void

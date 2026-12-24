@@ -26,6 +26,8 @@ The constructor takes `variables` and `options`. Options can be changed later wi
 | `flags` | JSON encoding flags, `JsonModel` only, `JSON_PRETTY_PRINT` by default.
 |===
 
+`getVariable` returns one variable, or `null` when there is none. `getOptions` returns all options together, which can be passed to another model.
+
 == ViewManager
 
 `ViewManager::createView` returns the view matching a model, and `render` returns its output. A renderer is only needed for HTML models.
@@ -80,6 +82,35 @@ echo $view->render();
 [source,json]
 ----
 {"status":"ok","user":{"name":"Ada"}}
+----
+
+== HtmlView
+
+An `HtmlView` is built from a `PhpRenderer` and an `HtmlModel`. `setData` sets a value that overrides the model variable of the same name, and `renderPartial` renders another template with its own variables. Child views are described under Model Trees.
+
+== String Templates
+
+`StringRenderer` takes its named templates in the constructor. Add more with `addTemplate` or `addTemplates`, and read them with `getTemplateStack`. `renderPartial` renders a template by name.
+
+[source,php]
+----
+<?php
+declare(strict_types=1);
+
+use Inane\View\Renderer\StringRenderer;
+
+$renderer = new StringRenderer(['hello' => 'Hello {$name}']);
+$renderer->addTemplate('bye', 'Bye {$name}');
+
+echo $renderer->renderPartial('hello', ['name' => 'Ada']), PHP_EOL;
+echo $renderer->renderPartial('bye', ['name' => 'Ada']), PHP_EOL;
+----
+
+.Output
+[source,text]
+----
+Hello Ada
+Bye Ada
 ----
 
 == Templates

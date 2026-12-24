@@ -21,3 +21,5 @@
 * update: tests for models, views, renderers, template lookup and helpers
 * fix: `TextView` renders nested views
 * fix: `getVariable` returns variables of any type
+* new: `Email` helper for `mailto:` links
+* update: documented `HtmlView`, string templates and reading models
