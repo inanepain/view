@@ -1,9 +1,8 @@
 = Changelog: View
 :author: Philip Michael Raab
 :email: <philip@cathedral.co.za>
-:revnumber: 0.2.0
-:revdate: 2025-06-21
-:revremark: -dev
+:revnumber: 0.3.0
+:revdate: 2026-12-24
 :copyright: Unlicense
 :experimental:
 :hide-uri-scheme:
@@ -19,11 +18,11 @@ Version: $Id$ ($Date$)
 
 :leveloffset: +2
 
-= 0.2.2-dev @2025 Jun xx
+= 0.3.0 @2026 Dec 24
 :author: Philip Michael Raab
 :email: <philip@cathedral.co.za>
-:revnumber: 0.2.2
-:revdate: 2025-06-21
+:revnumber: 0.3.0
+:revdate: 2026-12-24
 :copyright: Unlicense
 :experimental:
 :icons: font
@@ -44,12 +43,21 @@ Version: $Id$ ($Date$)
 * fix: `getVariable` returns variables of any type
 * new: `Email` helper for `mailto:` links
 * update: documented `HtmlView`, string templates and reading models
+* new: `HtmlModel`, `JsonModel` and `TextModel` view models with `HtmlView`, `JsonView` and `TextView`
+* new: `IterativeView` repeats a template for each set of variables
+* new: `ViewFactory` and `ViewManager` create and render views for models
+* new: `TemplateResolver` resolves logical names such as `layouts:main`
+* new: `renderPartial` and `renderEach` on renderers
+* new: `HtmlBuilder` and `jQuery` fluent builders
+* update: `PhpRenderer` cleans up output buffers on errors and template data no longer overwrites local variables
+* update: `StringRenderer` does not reprocess inserted values and rejects non-stringable variables
+* update: requires PHP 8.6
 
 :leveloffset!:
 :leveloffset: +2
 
-= 0.1.1 @2022 Jul 29
-:revnumber: 0.1.1
+= 0.2.0 @2022 Jul 29
+:revnumber: 0.2.0
 :revdate: 2022-07-29
 
 * Added a shiny new PhpRenderer

@@ -1,9 +1,8 @@
 = Changelog: View
 :author: Philip Michael Raab
 :email: <philip@cathedral.co.za>
-:revnumber: 0.2.0
-:revdate: 2025-06-21
-:revremark: -dev
+:revnumber: 0.3.0
+:revdate: 2026-12-24
 :copyright: Unlicense
 :experimental:
 :hide-uri-scheme:
@@ -17,6 +16,6 @@ Version: $Id$ ($Date$)
 
 == History
 
-include::./release/0.0.0.adoc[leveloffset=+2]
+include::./release/0.3.0.adoc[leveloffset=+2]
 include::./release/0.1.1.adoc[leveloffset=+2]
 include::./release/0.1.0.adoc[leveloffset=+2]
