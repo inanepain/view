@@ -16,6 +16,7 @@ Version: $Id$ ($Date$)
 
 == History
 
+include::./release/0.0.0.adoc[leveloffset=+2]
 include::./release/0.3.0.adoc[leveloffset=+2]
 include::./release/0.1.1.adoc[leveloffset=+2]
 include::./release/0.1.0.adoc[leveloffset=+2]
