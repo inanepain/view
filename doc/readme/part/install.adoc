@@ -5,3 +5,10 @@
 ----
 composer require {pkg-id}
 ----
+
+Requires PHP 8.6 or later. The package itself only requires `inanepain/stdlib`; the models also need `inanepain/http`, and `ViewManager` needs `inanepain/config`.
+
+[source,shell]
+----
+composer require inanepain/http inanepain/config
+----

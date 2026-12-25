@@ -5,7 +5,7 @@
 :description: View layer with models for the most common content types.
 :keywords: php, inanepain, library, view, model, renderer, template, content, cms
 :homepage: https://github.com/inanepain/view
-:revnumber: 0.1.0
+:revnumber: 0.3.0
 :revdate: 2026-12-24
 :copyright: Unlicense
 :experimental:

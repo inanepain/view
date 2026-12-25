@@ -5,7 +5,7 @@
 :description: View layer with models for the most common content types.
 :keywords: php, inanepain, library, view, model, renderer, template, content, cms
 :homepage: https://github.com/inanepain/view
-:revnumber: 0.1.0
+:revnumber: 0.3.0
 :revdate: 2026-12-24
 :copyright: Unlicense
 :experimental:
@@ -37,6 +37,13 @@
 [source,shell,subs=attributes+]
 ----
 composer require {pkg-id}
+----
+
+Requires PHP 8.6 or later. The package itself only requires `inanepain/stdlib`; the models also need `inanepain/http`, and `ViewManager` needs `inanepain/config`.
+
+[source,shell]
+----
+composer require inanepain/http inanepain/config
 ----
 
 :leveloffset!:
@@ -258,17 +265,17 @@ Grace's item overrides the shared `role`, but Linus still receives the shared de
 
 == Model Trees
 
-`HtmlView::addChild` attaches a named child view. `HtmlView::render` renders child views recursively before rendering the parent model with a configured `PhpRenderer`. `HtmlModel` contains template data and options only.
+`HtmlView::addChild` attaches a named child `HtmlView`. `HtmlView::render` renders child views recursively before rendering the parent template. `HtmlModel` contains template data and options only; it has no children.
 
-Child output is available both as a variable bearing the child's name and through `$this` on the bound model context. Rendered children override parent variables with the same name. Children inherit parent variables, including iteration variables, but explicitly supplied child variables take precedence. Child-property access outside a rendering context throws `Inane\View\Exception\RuntimeException`.
+Child output is available both as a variable bearing the child's name and through `$this` on the bound view. Rendered children override parent variables with the same name. Children inherit parent variables, including iteration variables, and these take precedence over the child model's variables. Values set with `setData` on a child are not used when it is rendered as a child. Child-property access outside a rendering context throws `Inane\View\Exception\RuntimeException`.
 
-`IterativeView` extends `HtmlView` and accepts `items`, shared `variables` and model `options`. Each item is an array of template variables; its values override shared defaults. Every item renders the model's template and child tree, and the resulting strings are concatenated. Iterables are materialised at construction so even generator-backed models can be rendered repeatedly. An empty model produces an empty string.
+`IterativeView` extends `HtmlView` and takes a `PhpRenderer`, an `HtmlModel` and `items`. Each item is an array of template variables; its values override the model variables, which act as shared defaults. Every item renders the model's template and child tree, and the resulting strings are concatenated. Iterables are materialised at construction so even generator-backed views can be rendered repeatedly. No items produce an empty string.
 
-Models retain their original variables and child views after rendering. Circular view trees throw `Inane\View\Exception\RuntimeException`. Rendering exceptions propagate, output buffers are cleaned, and models can be retried after correcting the failure. Layout and HTTP response handling are not performed by these rendering methods.
+Circular view trees throw `Inane\View\Exception\RuntimeException`, as does a child which is not an `HtmlView`. Rendering exceptions propagate, output buffers are cleaned, and views can be rendered again after correcting the failure. Layout and HTTP response handling are not performed by these rendering methods.
 
-=== A Nested Iterative Model
+=== A Nested Iterative View
 
-This example attaches an `IterativeView` to a parent `HtmlModel` and gives each repeated row its own child view. Create the following templates in the same `templates` directory.
+This example attaches an `IterativeView` to a parent `HtmlView` and gives each repeated row its own child view. Create the following templates in the same `templates` directory.
 
 .templates/page.phtml
 [source,php]
@@ -298,29 +305,25 @@ This example attaches an `IterativeView` to a parent `HtmlModel` and gives each 
 <?php
 declare(strict_types=1);
 
-use Inane\View\Model\HtmlModel;
+use Inane\View\HtmlView;
 use Inane\View\IterativeView;
+use Inane\View\Model\HtmlModel;
 use Inane\View\Renderer\PhpRenderer;
-use Inane\View\ViewManager;
 
 $renderer = new PhpRenderer(__DIR__ . '/templates');
-$page = new HtmlModel(
-    variables: ['title' => 'Team'],
-    options: ['template' => 'page'],
-);
+$page = new HtmlView($renderer, new HtmlModel(['title' => 'Team'], ['template' => 'page']));
 $rows = new IterativeView(
-    items: [
+    $renderer,
+    new HtmlModel(['role' => 'reader'], ['template' => 'row']),
+    [
         ['name' => 'Ada'],
         ['name' => 'Grace', 'role' => 'editor'],
     ],
-    variables: ['role' => 'reader'],
-    options: ['template' => 'row'],
 );
-$rows->addChild('label', new HtmlModel(options: ['template' => 'label']));
+$rows->addChild('label', new HtmlView($renderer, new HtmlModel(options: ['template' => 'label'])));
 $page->addChild('rows', $rows);
 
-$manager = new ViewManager($renderer);
-echo $manager->render($page);
+echo $page->render();
 ----
 
 .Output (apart from template line endings)
@@ -333,9 +336,9 @@ echo $manager->render($page);
 </ul>
 ----
 
-The `label` child inherits each row's `name` and `role`. Its rendered output is available as `$this->label` in `row.phtml`; `$label` would produce the same output. Likewise, `page.phtml` can use either `$rows` or `$this->rows` for its rendered child. Here `$this` is the bound model context, not the renderer.
+The `label` child inherits each row's `name` and `role`. Its rendered output is available as `$this->label` in `row.phtml`; `$label` would produce the same output. Likewise, `page.phtml` can use either `$rows` or `$this->rows` for its rendered child. Here `$this` is the view, not the renderer.
 
-Calling `$page->render($renderer)` directly produces the same result as the manager. Explicit variables on the `label` child would override inherited row values. The same model tree can be rendered again, including when the `items` constructor argument is a generator.
+The same view tree can be rendered again, including when the `items` constructor argument is a generator.
 
 :leveloffset!:
 :leveloffset: +2
