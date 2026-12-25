@@ -1,2 +1,2 @@
 src/**/*.php filter=tagger
-test/**/*.php filter=tagger
+tests/**/*.php filter=tagger
