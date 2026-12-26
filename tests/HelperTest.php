@@ -24,6 +24,7 @@ declare(strict_types = 1);
 namespace Inane\View\Tests;
 
 use Inane\View\Helper\{
+    Alert,
     Button,
     Email,
     Form,
@@ -35,6 +36,42 @@ use PHPUnit\Framework\TestCase;
  * Covers the element helpers.
  */
 final class HelperTest extends TestCase {
+    /**
+     * An alert uses the info theme by default and supports a dismiss button.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testAlert(): void {
+        self::assertSame(
+            '<div class="alert theme-info" role="alert">An alert!</div>',
+            (string)Alert::message('An alert!'),
+        );
+        self::assertSame(
+            '<div class="alert theme-warning mt-3" role="alert">Watch out!<button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button></div>',
+            (string)Alert::message('Watch out!', 'warning', true, 'mt-3'),
+        );
+        self::assertSame(
+            '<div class="alert theme-info" role="alert"></div>',
+            (string)Alert::message('', classes: '   '),
+        );
+    }
+
+    /**
+     * Alert messages and class values are escaped.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testAlertEscaping(): void {
+        self::assertSame(
+            '<div class="alert theme-info &quot; onmouseover=&quot;x" role="alert">&quot;&gt;&lt;script&gt;</div>',
+            (string)Alert::message('"><script>', classes: '" onmouseover="x'),
+        );
+    }
+
     /**
      * A form wraps its children.
      *
