@@ -13,3 +13,4 @@
 
 * fix: `JsonView` keeps booleans, numeric strings and `null` as they are
 * fix: `TextView` writes booleans and `null` as `true`, `false` and `null`
+* new: `Alert` Bootstrap 6 alert helper.
