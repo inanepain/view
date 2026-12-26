@@ -49,6 +49,34 @@ final class RendererConfigTest extends TestCase {
 
         self::assertSame([__DIR__ . '/fixtures/views', __DIR__ . '/templates'], $renderer->getTemplateStack());
         self::assertSame('[added]', $renderer->render('item', ['name' => 'added']));
+        self::assertSame('page one', trim($renderer->render('one')));
+    }
+
+    /**
+     * Page templates take precedence over legacy template matches across the stack.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testPageTemplatePriority(): void {
+        $renderer = new PhpRenderer([__DIR__ . '/fixtures/views', __DIR__ . '/templates']);
+
+        self::assertSame('preferred page', trim($renderer->render('priority')));
+    }
+
+    /**
+     * Explicit template categories are resolved without being redirected to pages.
+     *
+     * @return void
+     *
+     * @throws \Throwable
+     */
+    public function testExplicitTemplateCategories(): void {
+        $renderer = new PhpRenderer(__DIR__ . '/fixtures/views');
+
+        self::assertSame('layout', trim($renderer->render('layouts/main')));
+        self::assertSame('page one', trim($renderer->render('pages/one')));
     }
 
     /**
@@ -62,7 +90,7 @@ final class RendererConfigTest extends TestCase {
         $renderer = new PhpRenderer(__DIR__ . '/fixtures');
 
         self::assertSame(['.phtml'], $renderer->getTemplateExtensions());
-        self::assertSame('plain', trim($renderer->setTemplateExtensions(['.php'])->render('plain')));
+        self::assertSame('page plain', trim($renderer->setTemplateExtensions(['.php'])->render('plain')));
     }
 
     /**

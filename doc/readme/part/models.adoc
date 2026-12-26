@@ -115,7 +115,7 @@ Bye Ada
 
 == Templates
 
-`PhpRenderer` takes one directory or a list of directories. A template name is looked up without its `.phtml` extension, in each directory and its immediate subdirectories. Give a path, such as `user/login`, when names repeat. Add directories with `addTemplateStack` and change extensions with `setTemplateExtensions`.
+`PhpRenderer` takes one directory or a list of directories. For names not beginning with an explicit category path (`pages/`, `layouts/`, `partials/`, `components/` or `errors/`), it first looks under each directory's `pages` subdirectory, preserving template stack order, then uses the existing general lookup. For example, `Main/home` resolves to `pages/Main/home.phtml` when present. Prefix a name with a category path to request that location explicitly. Add directories with `addTemplateStack` and change extensions with `setTemplateExtensions`.
 
 Templates bound to an `HtmlView` can escape values with `$this->escape($value)`.
 

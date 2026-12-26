@@ -41,6 +41,7 @@ use function ob_end_flush;
 use function ob_get_clean;
 use function ob_get_level;
 use function ob_start;
+use function str_starts_with;
 
 use const EXTR_SKIP;
 use const GLOB_BRACE;
@@ -152,6 +153,20 @@ class PhpRenderer implements RendererInterface {
     protected function resolve(string $template): string {
         $paths = '{' . implode(',', $this->getTemplateStack()) . '}';
         $extensions = '{' . implode(',', $this->getTemplateExtensions()) . '}';
+
+        $explicitCategories = ['pages', 'layouts', 'partials', 'components', 'errors'];
+        $isExplicitCategory = false;
+        foreach ($explicitCategories as $category) {
+            if (str_starts_with($template, "$category/")) {
+                $isExplicitCategory = true;
+                break;
+            }
+        }
+
+        if (!$isExplicitCategory) {
+            $pageFiles = glob("$paths/pages/$template$extensions", GLOB_NOSORT | GLOB_BRACE);
+            if (count($pageFiles) > 0) return array_shift($pageFiles);
+        }
 
         $files = glob("$paths{/,/**/}$template$extensions", GLOB_NOSORT | GLOB_BRACE);
 
