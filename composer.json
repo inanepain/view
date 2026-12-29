@@ -27,6 +27,11 @@
             "Inane\\View\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Inane\\View\\Tests\\": "tests/"
+        }
+    },
     "config": {
         "preferred-install": "dist",
         "optimize-autoloader": true,
